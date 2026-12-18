@@ -122,6 +122,9 @@ REQUIRED_FILES=(
     "$PROJECT_ROOT/system/cuda-lite-autostart.service"
     "$PROJECT_ROOT/system/cuda-lite-startup.sh"
     "$PROJECT_ROOT/system/99-nvidia.rules"
+    "$PROJECT_ROOT/system/71-nvidia-dev-permissions.rules"
+    "$PROJECT_ROOT/system/tmp-mount.conf"
+    "$PROJECT_ROOT/system/nvidia-cdi-refresh-override.conf"
 )
 
 for file in "${REQUIRED_FILES[@]}"; do
@@ -275,8 +278,12 @@ EOF_APT
 ::1 localhost ip6-localhost ip6-loopback
 EOF_HOSTS
 
-    # Configure live-boot-compatible filesystem mounts.
+    # Configure live-boot-compatible filesystem mounts and network dir for initramfs.
+    mkdir -p "$ROOTFS/etc/network"
     cp "$PROJECT_ROOT/system/fstab.overlay" "$ROOTFS/etc/fstab"
+    mkdir -p "$ROOTFS/etc/systemd/system/tmp.mount.d"
+    install -m 0644 "$PROJECT_ROOT/system/tmp-mount.conf" \
+        "$ROOTFS/etc/systemd/system/tmp.mount.d/size.conf"
 
     # Install project hardening configuration.
     mkdir -p "$ROOTFS/etc/sysctl.d"
@@ -311,11 +318,20 @@ EOF_HOSTS
         "$PROJECT_ROOT/system/cuda-lite-autostart.service" \
         "$ROOTFS/etc/systemd/system/cuda-lite-autostart.service"
 
-    # Dynamic hardware-aware module loading via udev rule
+    # Dynamic hardware-aware module loading & hardened GPU permissions via udev rules
     mkdir -p "$ROOTFS/etc/udev/rules.d"
     install -m 0644 \
         "$PROJECT_ROOT/system/99-nvidia.rules" \
         "$ROOTFS/etc/udev/rules.d/99-nvidia.rules"
+    install -m 0644 \
+        "$PROJECT_ROOT/system/71-nvidia-dev-permissions.rules" \
+        "$ROOTFS/etc/udev/rules.d/71-nvidia-dev-permissions.rules"
+
+    # Guard nvidia-cdi-refresh.service on virtual/non-GPU hosts
+    mkdir -p "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d"
+    install -m 0644 \
+        "$PROJECT_ROOT/system/nvidia-cdi-refresh-override.conf" \
+        "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d/condition.conf"
 
     # Remove static module loads so systemd-modules-load succeeds in VMs/QEMU
     rm -f "$ROOTFS/etc/modules-load.d/cuda-lite-nvidia.conf"
@@ -392,13 +408,20 @@ EOF_HOSTS
     systemctl --root="$ROOTFS" enable cuda-lite-autostart.service
 fi
 
-# Ensure project binaries, service units, and udev rules are up-to-date in target rootfs
-mkdir -p "$ROOTFS/opt/cuda-lite/bin" "$ROOTFS/usr/local/sbin" "$ROOTFS/etc/systemd/system" "$ROOTFS/etc/udev/rules.d"
+# Ensure project binaries, service units, mounts, and udev rules are up-to-date in target rootfs
+mkdir -p "$ROOTFS/opt/cuda-lite/bin" "$ROOTFS/usr/local/sbin" "$ROOTFS/etc/systemd/system" \
+    "$ROOTFS/etc/systemd/system/tmp.mount.d" "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d" \
+    "$ROOTFS/etc/udev/rules.d" "$ROOTFS/etc/sysctl.d" "$ROOTFS/etc/network"
 install -m 0755 "$PROJECT_ROOT/cuda/matrix_mul" "$ROOTFS/opt/cuda-lite/bin/matrix_mul"
 install -m 0755 "$PROJECT_ROOT/cuda/device_query" "$ROOTFS/opt/cuda-lite/bin/device_query"
 install -m 0755 "$PROJECT_ROOT/system/cuda-lite-startup.sh" "$ROOTFS/usr/local/sbin/cuda-lite-startup"
 install -m 0644 "$PROJECT_ROOT/system/cuda-lite-autostart.service" "$ROOTFS/etc/systemd/system/cuda-lite-autostart.service"
+install -m 0644 "$PROJECT_ROOT/system/tmp-mount.conf" "$ROOTFS/etc/systemd/system/tmp.mount.d/size.conf"
+install -m 0644 "$PROJECT_ROOT/system/nvidia-cdi-refresh-override.conf" "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d/condition.conf"
+install -m 0644 "$PROJECT_ROOT/system/fstab.overlay" "$ROOTFS/etc/fstab"
+install -m 0644 "$PROJECT_ROOT/system/hardening.conf" "$ROOTFS/etc/sysctl.d/99-cuda-lite-hardening.conf"
 install -m 0644 "$PROJECT_ROOT/system/99-nvidia.rules" "$ROOTFS/etc/udev/rules.d/99-nvidia.rules"
+install -m 0644 "$PROJECT_ROOT/system/71-nvidia-dev-permissions.rules" "$ROOTFS/etc/udev/rules.d/71-nvidia-dev-permissions.rules"
 rm -f "$ROOTFS/etc/modules-load.d/cuda-lite-nvidia.conf"
 ln -sf /dev/null "$ROOTFS/etc/modules-load.d/nvidia.conf"
 systemctl --root="$ROOTFS" enable cuda-lite-autostart.service 2>/dev/null || true

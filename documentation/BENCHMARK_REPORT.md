@@ -13,7 +13,7 @@
 The benchmark compares single-threaded CPU matrix multiplication against two GPU kernel implementations:
 1. **CPU Reference Implementation:** Standard three-loop nested matrix multiplication ($O(N^3)$ computational complexity).
 2. **GPU Naive Kernel:** Each CUDA thread computes one element of output matrix $C$, with global memory accesses.
-3. **GPU Tiled Kernel:** Exploits on-chip Shared Memory ($32 \times 32$ tiles) to cache matrix sub-blocks, eliminating redundant high-latency DRAM fetches.
+3. **GPU Tiled Kernel:** Exploits on-chip Shared Memory ($16 \times 16$ tiles) to cache matrix sub-blocks, eliminating redundant high-latency DRAM fetches.
 
 Calculations:
 - **Floating-Point Operations:** $\text{FLOPs} = 2 \times N^3$

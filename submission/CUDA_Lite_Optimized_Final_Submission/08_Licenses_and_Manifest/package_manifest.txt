@@ -1,0 +1,102 @@
+
+# =============================================================================
+# CUDA-Lite Linux - Package Manifest
+# Target: Debian 13 Trixie
+# Architecture: AMD64
+# Purpose: Lightweight NVIDIA CUDA computing distribution
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# CATEGORY 1: Minimal Base System
+# -----------------------------------------------------------------------------
+
+base-files
+base-passwd
+bash
+coreutils
+dash
+diffutils
+dpkg
+findutils
+grep
+gzip
+hostname
+init-system-helpers
+libc-bin
+libc6
+libgcc-s1
+libstdc++6
+login
+mount
+sed
+tar
+util-linux
+ca-certificates
+sudo
+
+# -----------------------------------------------------------------------------
+# CATEGORY 2: Kernel and Live Boot
+# -----------------------------------------------------------------------------
+
+linux-image-amd64
+linux-headers-amd64
+live-boot
+live-boot-initramfs-tools
+initramfs-tools
+systemd
+systemd-sysv
+udev
+kmod
+pciutils
+
+# -----------------------------------------------------------------------------
+# CATEGORY 3: NVIDIA Kernel Driver and Firmware
+# -----------------------------------------------------------------------------
+
+dkms
+build-essential
+firmware-nvidia-gsp
+nvidia-kernel-dkms
+nvidia-smi
+libcuda1
+
+# -----------------------------------------------------------------------------
+# CATEGORY 4: CUDA Toolkit and Libraries
+# -----------------------------------------------------------------------------
+
+nvidia-cuda-toolkit
+nvidia-cuda-dev
+libcudart12
+libcublas12
+libcurand10
+
+# Additional CUDA libraries are installed through package dependencies.
+
+# -----------------------------------------------------------------------------
+# CATEGORY 5: Networking and System Utilities
+# -----------------------------------------------------------------------------
+
+iproute2
+isc-dhcp-client
+procps
+less
+nano
+
+# -----------------------------------------------------------------------------
+# BUILD HOST TOOLS
+# These are installed on the Ubuntu build environment, not the ISO rootfs.
+# -----------------------------------------------------------------------------
+
+debootstrap
+grub-mkrescue
+xorriso
+squashfs-tools
+qemu-system-x86
+
+# -----------------------------------------------------------------------------
+# NOTES
+# -----------------------------------------------------------------------------
+# This manifest describes the principal packages used by the project.
+# Debian automatically installs transitive dependencies.
+# The build script explicitly installs the target packages.
+# The build host tools are separate from the target Linux distribution.

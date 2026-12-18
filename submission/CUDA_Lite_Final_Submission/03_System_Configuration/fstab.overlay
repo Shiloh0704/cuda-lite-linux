@@ -1,0 +1,14 @@
+
+# =============================================================================
+# CUDA-Lite Linux - Live Filesystem Configuration
+# Debian 13 Trixie
+#
+# The SquashFS live root filesystem is mounted by live-boot.
+# live-boot manages the writable overlay for the live session.
+# /tmp is already mounted as tmpfs by Debian's built-in systemd tmp.mount unit
+# (customized via /etc/systemd/system/tmp.mount.d/size.conf); defining /tmp
+# here causes systemd-fstab-generator to fail with a duplicate unit error.
+# =============================================================================
+
+# Temporary system logs
+tmpfs   /var/log   tmpfs   nosuid,nodev,noatime,mode=0755,size=256M 0  0

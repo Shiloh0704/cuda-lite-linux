@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-CUDNN_VERSION="9.1.0.70-1"
+CUDNN_VERSION="9.0.0.312"
 CUDA_VERSION="cuda12.4"
 TARGET_DIR="${1:-/opt/cuda-lite}"
 

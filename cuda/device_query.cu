@@ -36,12 +36,17 @@ int main(int argc, char **argv) {
         cudaDeviceProp prop;
         cudaGetDeviceProperties(&prop, dev);
 
+        int driverVersion = 0;
+        int runtimeVersion = 0;
+        cudaDriverGetVersion(&driverVersion);
+        cudaRuntimeGetVersion(&runtimeVersion);
+
         printf("--------------------------------------------------------------------\n");
         printf("Device %d: \"%s\"\n", dev, prop.name);
         printf("--------------------------------------------------------------------\n");
         printf("  CUDA Driver / Runtime Version:      %d.%d / %d.%d\n",
-               CUDART_VERSION / 1000, (CUDART_VERSION % 100) / 10,
-               CUDART_VERSION / 1000, (CUDART_VERSION % 100) / 10);
+               driverVersion / 1000, (driverVersion % 100) / 10,
+               runtimeVersion / 1000, (runtimeVersion % 100) / 10);
         printf("  CUDA Capability Major/Minor version: %d.%d\n", prop.major, prop.minor);
         printf("  Total Global Memory:                 %.2f GB (%llu bytes)\n",
                (float)prop.totalGlobalMem / (1024.0f * 1024.0f * 1024.0f),

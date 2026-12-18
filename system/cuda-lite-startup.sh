@@ -72,6 +72,20 @@ else
     echo "WARNING: $CUDA_BIN/matrix_mul not found or not executable."
 fi
 
+# Run optional cuDNN verification if installed in candidate/optimized builds.
+if [ -x "$CUDA_BIN/test_cudnn" ]; then
+    echo
+    echo "Running cuDNN verification test..."
+    "$CUDA_BIN/test_cudnn" || echo "WARNING: test_cudnn exited with non-zero status."
+fi
+
+# Run optional GPU container runtime verification if installed.
+if [ -x "$CUDA_BIN/test_container.sh" ]; then
+    echo
+    echo "Running container runtime verification..."
+    "$CUDA_BIN/test_container.sh" || echo "WARNING: test_container.sh exited with non-zero status."
+fi
+
 echo
 echo "CUDA-Lite startup benchmark completed."
 exit 0

@@ -32,15 +32,23 @@ make clean && make
 
 # ------------------------------------------------------------------------------
 # STEP 6: Primary Demo - Fair CPU vs GPU Matrix Multiplication (N=1024)
-# Demonstrates 102x kernel speedup, PCIe data transfer overhead, and correctness
+# Demonstrates ~78x-144x kernel speedup, PCIe transfer overhead, and correctness
 # ------------------------------------------------------------------------------
 ./matrix_mul 1024 5
 
 # ------------------------------------------------------------------------------
 # STEP 7: Stress Demo - Large Matrix Multiplication (N=2048)
-# Demonstrates compute dominance (171x kernel speedup, 39.9x end-to-end speedup)
+# Demonstrates compute dominance (90.51x-287.58x kernel, 38.81x-57.39x E2E, 794.71+ GFLOPS)
 # ------------------------------------------------------------------------------
 ./matrix_mul 2048 5
+
+# ------------------------------------------------------------------------------
+# STEP 7B: Verify cuDNN 9 Linkage & GPU Container Runtime
+# ------------------------------------------------------------------------------
+cd /mnt/c/Users/shilo/OneDrive/OS_Project/packages/cudnn
+make && ./test_cudnn
+cd /mnt/c/Users/shilo/OneDrive/OS_Project
+./packages/container/test_gpu_container.sh
 
 # ------------------------------------------------------------------------------
 # STEP 8: Return to Project Root & Run Automated Telemetry Suite
@@ -56,7 +64,7 @@ ls -la benchmarks/results/
 cat benchmarks/results/benchmark_summary_*.csv
 
 # ------------------------------------------------------------------------------
-# STEP 10: Show Minimal Package Manifest (142 Packages vs Stock 1,480)
+# STEP 10: Show Minimal Package Manifest (267 Core Packages vs Stock ~1,780)
 # ------------------------------------------------------------------------------
 head -n 35 packages/package_manifest.txt
 

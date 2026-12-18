@@ -1,3 +1,11 @@
 cuda/device_query
 cuda/matrix_mul
+packages/cudnn/test_cudnn
+**/__pycache__/
+*.pyc
+*.bak
+*.backup
+*.before-*
+backups/
 OS_PROJECT_1/
+os.zip

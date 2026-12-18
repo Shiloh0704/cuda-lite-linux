@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+CANDIDATE_ROOTFS="/var/tmp/cuda-lite-candidate-build/rootfs"
 WORKSPACE="/var/tmp/cuda-lite-optimization"
 ROOTFS="$WORKSPACE/rootfs"
 LIVE_DIR="$WORKSPACE/live_iso"
@@ -8,14 +11,48 @@ TEMP_ISO="$WORKSPACE/cuda-lite-linux-optimized.iso"
 OUTPUT_ISO="/mnt/d/cuda-lite-linux-optimized.iso"
 CHECKSUM_FILE="/mnt/d/cuda-lite-linux-optimized.iso.sha256"
 
+FROM_CANDIDATE=0
+for arg in "$@"; do
+    if [[ "$arg" == "--from-candidate" ]]; then
+        FROM_CANDIDATE=1
+    fi
+done
+
 echo "=========================================================="
 echo "   CUDA-LITE LINUX OPTIMIZED ISO BUILD PROCESS"
 echo "=========================================================="
 
+if [[ "$FROM_CANDIDATE" -eq 1 ]]; then
+    if [[ ! -d "$CANDIDATE_ROOTFS" ]]; then
+        echo "ERROR: Candidate rootfs does not exist at $CANDIDATE_ROOTFS" >&2
+        exit 1
+    fi
+    echo "[0/6] Cloning candidate rootfs and running safe optimizer..."
+    rm -rf "$ROOTFS"
+    mkdir -p "$WORKSPACE"
+    cp -a "$CANDIDATE_ROOTFS" "$ROOTFS"
+    python3 "$PROJECT_ROOT/scripts/optimize_rootfs.py"
+fi
+
 if [[ ! -d "$ROOTFS" ]]; then
-    echo "ERROR: Optimized rootfs does not exist at $ROOTFS" >&2
+    echo "ERROR: Optimized rootfs does not exist at $ROOTFS (use --from-candidate to stage from candidate rootfs)" >&2
     exit 1
 fi
+
+echo "[0.5/6] Syncing hardened system configs & latest CUDA binaries into rootfs..."
+mkdir -p "$ROOTFS/opt/cuda-lite/bin" "$ROOTFS/usr/local/sbin" "$ROOTFS/etc/network" \
+    "$ROOTFS/etc/systemd/system/tmp.mount.d" "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d" \
+    "$ROOTFS/etc/udev/rules.d" "$ROOTFS/etc/sysctl.d"
+install -m 0755 "$PROJECT_ROOT/cuda/matrix_mul" "$ROOTFS/opt/cuda-lite/bin/matrix_mul"
+install -m 0755 "$PROJECT_ROOT/cuda/device_query" "$ROOTFS/opt/cuda-lite/bin/device_query"
+install -m 0755 "$PROJECT_ROOT/system/cuda-lite-startup.sh" "$ROOTFS/usr/local/sbin/cuda-lite-startup"
+install -m 0644 "$PROJECT_ROOT/system/cuda-lite-autostart.service" "$ROOTFS/etc/systemd/system/cuda-lite-autostart.service"
+install -m 0644 "$PROJECT_ROOT/system/fstab.overlay" "$ROOTFS/etc/fstab"
+install -m 0644 "$PROJECT_ROOT/system/tmp-mount.conf" "$ROOTFS/etc/systemd/system/tmp.mount.d/size.conf"
+install -m 0644 "$PROJECT_ROOT/system/nvidia-cdi-refresh-override.conf" "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d/condition.conf"
+install -m 0644 "$PROJECT_ROOT/system/hardening.conf" "$ROOTFS/etc/sysctl.d/99-cuda-lite-hardening.conf"
+install -m 0644 "$PROJECT_ROOT/system/99-nvidia.rules" "$ROOTFS/etc/udev/rules.d/99-nvidia.rules"
+install -m 0644 "$PROJECT_ROOT/system/71-nvidia-dev-permissions.rules" "$ROOTFS/etc/udev/rules.d/71-nvidia-dev-permissions.rules"
 
 echo "[1/6] Staging live ISO directory structure..."
 rm -rf "$LIVE_DIR"

@@ -827,7 +827,7 @@ The `cuda/matrix_mul.cu` benchmark evaluates single-precision general matrix mul
 Three distinct algorithmic engines are implemented:
 1. **CPU Reference:** Three nested loops ($O(N^3)$ computational complexity) executing sequentially on a single CPU thread.
 2. **GPU Naive Kernel:** Each thread computes one element $C(i, j)$ by reading row $i$ of $A$ and column $j$ of $B$ directly from high-latency global GDDR6 memory.
-3. **GPU Tiled Kernel:** Threads cooperatively load $32 \times 32$ sub-matrices into on-die shared memory, synchronizing via `__syncthreads()` to reuse data from high-speed cache.
+3. **GPU Tiled Kernel:** Threads cooperatively load $16 \times 16$ sub-matrices into on-die shared memory, synchronizing via `__syncthreads()` to reuse data from high-speed cache.
 
 ## 6.5 GPU Memory Hierarchy and Shared-Memory Tiling Algorithm
 
@@ -836,24 +836,24 @@ Figure 6.1 illustrates the shared-memory tiling mechanism:
 ```
 Global Memory (GDDR6 VRAM - High Latency: ~200-400 cycles)
                   |
-        Cooperative Tile Load (32x32)
+        Cooperative Tile Load (16x16)
                   |
                   v
 +-------------------------------------------------+
 |  On-Chip Shared Memory (SRAM - Low Latency)     |
-|  Tile A: 32 x 32 floats (4 KB)                  |
-|  Tile B: 32 x 32 floats (4 KB)                  |
+|  Tile A: 16 x 16 floats (1 KB)                  |
+|  Tile B: 16 x 16 floats (1 KB)                  |
 +-------------------------------------------------+
                   |
         __syncthreads() Barrier
                   |
                   v
-       32x32 Threads in Thread Block
+       16x16 Threads in Thread Block
        (Accumulate dot product into registers)
 ```
 *Figure 6.1: Shared-Memory Tiled SGEMM Execution Model on Ada Lovelace SM.*
 
-By loading each $32 \times 32$ tile into fast on-chip SRAM once, all 1,024 threads in the thread block reuse each element 32 times, reducing global memory bandwidth pressure by a factor of 32x.
+By loading each $16 \times 16$ tile into fast on-chip SRAM once, all 256 threads in the thread block reuse each element 16 times, reducing global memory bandwidth pressure by a factor of 16x.
 
 ## 6.6 Host-to-Device and Device-to-Host Data Transfer Dynamics
 
@@ -1347,7 +1347,7 @@ Every claim in this report has been verified against actual project files, build
 ├── README.md
 ├── run_all_demo.sh
 ├── all_commands.txt
-├── CUDA_Lite_Linux_Professor_Demo_Guide.pdf
+├── CUDA_Lite_Linux_Project_Guide.pdf
 ├── build/
 │   ├── build_iso.sh
 │   ├── clean.sh
@@ -1399,8 +1399,10 @@ Every claim in this report has been verified against actual project files, build
 │       ├── benchmark_results.md
 │       └── qemu_serial_boot.log
 └── submission/
-    ├── cuda-lite-linux-submission/
-    └── cuda-lite-linux-submission.zip
+    ├── CUDA_Lite_Final_Submission/
+    ├── CUDA_Lite_Final_Submission.zip
+    ├── CUDA_Lite_Optimized_Final_Submission/
+    └── CUDA_Lite_Optimized_Final_Submission.zip
 ```
 
 ## Appendix B: Master Demonstration Commands for Faculty Evaluation
@@ -1433,7 +1435,7 @@ cat results/benchmark_summary_*.csv
 # 7. Audit Submission Archive Integrity (Python CRC32 Test)
 python3 -c "
 import zipfile
-zf = zipfile.ZipFile('/mnt/c/Users/shilo/OneDrive/OS_Project/submission/cuda-lite-linux-submission.zip')
+zf = zipfile.ZipFile('submission/CUDA_Lite_Optimized_Final_Submission.zip')
 print('CRC32 Integrity:', 'FAILED' if zf.testzip() else '100% PASSED (0 errors)')
 print('Total Files:', len(zf.namelist()))
 "

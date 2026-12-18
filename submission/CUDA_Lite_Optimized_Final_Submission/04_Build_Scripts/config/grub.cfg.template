@@ -1,0 +1,22 @@
+# CUDA-Lite Linux GRUB 2.14 Bootloader Template (Hybrid BIOS / UEFI)
+set default=0
+set timeout=5
+
+menuentry "CUDA-Lite Linux Optimized - Default (Debian 6.12.117 with NVIDIA DKMS)" {
+    search --no-floppy --file --set=root /live/vmlinuz
+    linux /live/vmlinuz boot=live components quiet console=ttyS0 console=tty0
+    initrd /live/initrd
+}
+
+menuentry "CUDA-Lite Linux Optimized - Custom Kernel (6.12.0-cuda-lite Low-Latency)" {
+    search --no-floppy --file --set=root /live/vmlinuz-custom
+    linux /live/vmlinuz-custom boot=live components quiet console=ttyS0 console=tty0
+    initrd /live/initrd-custom
+}
+
+menuentry "CUDA-Lite Linux Optimized - Verbose Recovery Boot" {
+    search --no-floppy --file --set=root /live/vmlinuz
+    linux /live/vmlinuz boot=live components verbose console=ttyS0 console=tty0
+    initrd /live/initrd
+}
+

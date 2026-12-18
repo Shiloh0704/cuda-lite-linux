@@ -1,7 +1,9 @@
+import os
 import sys
 
-base_cfg = "/mnt/c/Users/shilo/OneDrive/OS_Project/kernel/configs/config-6.12.117-stock.config"
-out_cfg = "/mnt/c/Users/shilo/OneDrive/OS_Project/kernel/configs/config-6.12-custom-tailored.config"
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+base_cfg = os.path.join(SCRIPT_DIR, "config-6.12.117-stock.config")
+out_cfg = os.path.join(SCRIPT_DIR, "config-6.12-custom-tailored.config")
 
 with open(base_cfg, "r") as f:
     lines = f.readlines()

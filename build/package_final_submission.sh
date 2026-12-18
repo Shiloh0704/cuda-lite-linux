@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_ROOT="/mnt/c/Users/shilo/OneDrive/OS_Project"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 SUB_DIR="$PROJECT_ROOT/submission/CUDA_Lite_Final_Submission"
 FINAL_ZIP="$PROJECT_ROOT/submission/CUDA_Lite_Final_Submission.zip"
 
@@ -34,15 +35,19 @@ cp -r "$PROJECT_ROOT/system"/* "$SUB_DIR/03_System_Configuration/"
 
 echo "=== 5. Populating 04_Build_Scripts ==="
 cp "$PROJECT_ROOT/build"/*.sh "$SUB_DIR/04_Build_Scripts/"
+cp "$PROJECT_ROOT/build/run_final_zip_audit.py" "$SUB_DIR/04_Build_Scripts/" 2>/dev/null || true
 cp "$PROJECT_ROOT/build/checksum.sha256" "$SUB_DIR/04_Build_Scripts/" 2>/dev/null || true
+cp -r "$PROJECT_ROOT/config" "$SUB_DIR/04_Build_Scripts/" 2>/dev/null || true
 
 echo "=== 6. Populating 05_Testing_and_Benchmarks ==="
 cp -r "$PROJECT_ROOT/benchmarks" "$SUB_DIR/05_Testing_and_Benchmarks/"
 cp -r "$PROJECT_ROOT/tests" "$SUB_DIR/05_Testing_and_Benchmarks/"
+find "$SUB_DIR" -type d -name "__pycache__" -exec rm -rf {} +
+rm -f "$SUB_DIR/05_Testing_and_Benchmarks/tests/"*.pyc
 cp "$PROJECT_ROOT/run_all_demo.sh" "$SUB_DIR/05_Testing_and_Benchmarks/"
 cp "$PROJECT_ROOT/all_commands.txt" "$SUB_DIR/05_Testing_and_Benchmarks/"
 cp "$PROJECT_ROOT/generate_pdf_guide.py" "$SUB_DIR/05_Testing_and_Benchmarks/"
-cp "$PROJECT_ROOT/CUDA_Lite_Linux_Professor_Demo_Guide.pdf" "$SUB_DIR/05_Testing_and_Benchmarks/"
+cp "$PROJECT_ROOT/CUDA_Lite_Linux_Project_Guide.pdf" "$SUB_DIR/05_Testing_and_Benchmarks/"
 
 echo "=== 7. Populating 06_Documentation ==="
 cp "$PROJECT_ROOT/documentation/FINAL_PROJECT_REPORT.md" "$SUB_DIR/06_Documentation/"
@@ -85,6 +90,7 @@ cp "$PROJECT_ROOT/documentation/LICENCE_AND_PROPRIETARY_COMPONENTS.md" "$SUB_DIR
 cp "$PROJECT_ROOT/packages/package_manifest.txt" "$SUB_DIR/08_Licenses_and_Manifest/"
 cp "$PROJECT_ROOT/packages/licence_inventory.md" "$SUB_DIR/08_Licenses_and_Manifest/"
 cp "$PROJECT_ROOT/packages/exclusions.txt" "$SUB_DIR/08_Licenses_and_Manifest/"
+cp "$PROJECT_ROOT/LICENSE" "$SUB_DIR/08_Licenses_and_Manifest/" 2>/dev/null || true
 
 echo "=== 10. Generating Final Submission ZIP Archive ==="
 cd "$PROJECT_ROOT/submission"

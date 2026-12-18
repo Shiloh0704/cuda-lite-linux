@@ -119,7 +119,7 @@ The distribution software stack, kernel builds, and virtualized boot flows are c
    - Insert the USB into the target laptop/workstation (e.g. Intel i5-13420H with NVIDIA RTX 4050 Laptop GPU).
    - Boot via UEFI Boot Menu (F12 / F2), disable Secure Boot if using self-signed custom kernel modules, and select Option 1 (`CUDA-Lite Linux Optimized - Default`).
 3. **Physical GPU Live Verification:**
-   - Log in at `cuda-lite login:` using credentials `cuda-lite` / `cuda-lite` (or `root` / `root`).
+   - Log in at `cuda-lite login:` using the configured live user `cuda` and the password set during `build_iso.sh` (`root` login is locked for security; elevate via `sudo`).
    - Run `nvidia-smi` to display the active RTX 4050 Laptop GPU hardware telemetry (temperature, clock speeds, VRAM allocation).
    - Execute `/opt/cuda-lite/bin/cuda_diagnostic` to run the native matrix multiplication benchmark on physical tensor cores.
    - Run `docker run --rm --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi` to demonstrate GPU container acceleration.

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 ROOTFS="/var/tmp/cuda-lite-candidate-build/rootfs"
 
 echo "=== 1. Copying package archives to candidate rootfs ==="
@@ -36,22 +38,37 @@ chroot "$ROOTFS" ldconfig
 
 echo "=== 5. Integrating Test Binaries and Container Configs ==="
 mkdir -p "$ROOTFS/opt/cuda-lite/bin"
-cp /mnt/c/Users/shilo/OneDrive/OS_Project/packages/cudnn/test_cudnn "$ROOTFS/opt/cuda-lite/bin/test_cudnn"
+cp "$PROJECT_ROOT/packages/cudnn/test_cudnn" "$ROOTFS/opt/cuda-lite/bin/test_cudnn"
 chmod 755 "$ROOTFS/opt/cuda-lite/bin/test_cudnn"
 
-cp /mnt/c/Users/shilo/OneDrive/OS_Project/packages/container/test_gpu_container.sh "$ROOTFS/opt/cuda-lite/bin/test_container.sh"
+cp "$PROJECT_ROOT/packages/container/test_gpu_container.sh" "$ROOTFS/opt/cuda-lite/bin/test_container.sh"
 chmod 755 "$ROOTFS/opt/cuda-lite/bin/test_container.sh"
 
-mkdir -p "$ROOTFS/etc/docker" "$ROOTFS/etc/cdi"
-cp /etc/docker/daemon.json "$ROOTFS/etc/docker/daemon.json" 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/docker" "$ROOTFS/etc/containerd" "$ROOTFS/etc/cdi"
+if [[ -f /etc/docker/daemon.json ]]; then
+    cp /etc/docker/daemon.json "$ROOTFS/etc/docker/daemon.json"
+elif [[ -f "$PROJECT_ROOT/packages/container/daemon.json" ]]; then
+    cp "$PROJECT_ROOT/packages/container/daemon.json" "$ROOTFS/etc/docker/daemon.json"
+fi
+if [[ -f "$PROJECT_ROOT/packages/container/containerd_config.toml" ]]; then
+    cp "$PROJECT_ROOT/packages/container/containerd_config.toml" "$ROOTFS/etc/containerd/config.toml"
+fi
 cp /etc/cdi/nvidia.yaml "$ROOTFS/etc/cdi/nvidia.yaml" 2>/dev/null || true
 
 echo "=== 6. Configuring System Services and Hardening ==="
 chroot "$ROOTFS" systemctl enable containerd 2>/dev/null || true
 chroot "$ROOTFS" systemctl enable docker 2>/dev/null || true
 
-cp /mnt/c/Users/shilo/OneDrive/OS_Project/system/71-nvidia-dev-permissions.rules "$ROOTFS/etc/udev/rules.d/" 2>/dev/null || true
-cp /mnt/c/Users/shilo/OneDrive/OS_Project/system/hardening.conf "$ROOTFS/etc/sysctl.d/99-cuda-lite-hardening.conf" 2>/dev/null || true
+mkdir -p "$ROOTFS/etc/network" "$ROOTFS/etc/udev/rules.d" "$ROOTFS/etc/sysctl.d" \
+    "$ROOTFS/etc/systemd/system/tmp.mount.d" "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d"
+cp "$PROJECT_ROOT/system/fstab.overlay" "$ROOTFS/etc/fstab" 2>/dev/null || true
+cp "$PROJECT_ROOT/system/tmp-mount.conf" "$ROOTFS/etc/systemd/system/tmp.mount.d/size.conf" 2>/dev/null || true
+cp "$PROJECT_ROOT/system/nvidia-cdi-refresh-override.conf" "$ROOTFS/etc/systemd/system/nvidia-cdi-refresh.service.d/condition.conf" 2>/dev/null || true
+cp "$PROJECT_ROOT/system/71-nvidia-dev-permissions.rules" "$ROOTFS/etc/udev/rules.d/" 2>/dev/null || true
+cp "$PROJECT_ROOT/system/99-nvidia.rules" "$ROOTFS/etc/udev/rules.d/" 2>/dev/null || true
+cp "$PROJECT_ROOT/system/hardening.conf" "$ROOTFS/etc/sysctl.d/99-cuda-lite-hardening.conf" 2>/dev/null || true
+cp "$PROJECT_ROOT/system/cuda-lite-startup.sh" "$ROOTFS/usr/local/sbin/cuda-lite-startup" 2>/dev/null || true
+chmod 755 "$ROOTFS/usr/local/sbin/cuda-lite-startup" 2>/dev/null || true
 
 echo "=== 7. Cleaning up mounts ==="
 umount "$ROOTFS/sys"

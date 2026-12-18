@@ -12,9 +12,14 @@ import sys
 import json
 import socket
 
-ISO_PATH = "/mnt/d/cuda-lite-linux.iso"
-if not os.path.exists(ISO_PATH):
-    ISO_PATH = "/mnt/c/Users/shilo/OneDrive/OS_Project/build/cuda-lite-linux.iso"
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ISO_CANDIDATES = [
+    sys.argv[1] if len(sys.argv) > 1 else None,
+    "/mnt/d/cuda-lite-linux-optimized.iso",
+    "/mnt/d/cuda-lite-linux.iso",
+    os.path.join(PROJECT_ROOT, "build", "cuda-lite-linux.iso"),
+]
+ISO_PATH = next((p for p in ISO_CANDIDATES if p and os.path.exists(p)), ISO_CANDIDATES[1])
 
 QMP_SOCK = "/tmp/qmp_verify.sock"
 SCREEN_PPM = "/tmp/qemu_login_screen.ppm"

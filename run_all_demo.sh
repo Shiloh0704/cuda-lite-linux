@@ -23,11 +23,15 @@ echo -e "${BOLD}${CYAN}        CUDA-Lite Linux: Live Professor Demonstration Sui
 echo -e "${BOLD}${CYAN}  Track C: Application-Specific Linux Distribution for CUDA Compute  ${NC}"
 echo -e "${BOLD}${CYAN}====================================================================${NC}"
 
-# Step 1
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo -e "\n${GREEN}[Step 1/8] Setting Project Working Directory & Checking Git Status...${NC}"
-cd /mnt/c/Users/shilo/OneDrive/OS_Project
-git status
-git log --oneline -n 3
+cd "$SCRIPT_DIR"
+if command -v git >/dev/null 2>&1 && [ -d "$SCRIPT_DIR/.git" ]; then
+    git status --short
+    git log --oneline -n 3
+else
+    echo "Running from packaged/live directory: $SCRIPT_DIR"
+fi
 pause_step
 
 # Step 2
@@ -37,7 +41,7 @@ pause_step
 
 # Step 3
 echo -e "\n${GREEN}[Step 3/8] Compiling CUDA Benchmark Applications (sm_89 Ada Lovelace)...${NC}"
-cd /mnt/c/Users/shilo/OneDrive/OS_Project/cuda
+cd "$SCRIPT_DIR/cuda"
 make clean
 make
 pause_step
@@ -59,7 +63,7 @@ pause_step
 
 # Step 7
 echo -e "\n${GREEN}[Step 7/8] Demonstrating OS Footprint Reduction, OverlayFS & Hardening...${NC}"
-cd /mnt/c/Users/shilo/OneDrive/OS_Project
+cd "$SCRIPT_DIR"
 echo -e "${CYAN}--- Package Exclusions (Removed Stock Bloat) ---${NC}"
 head -n 25 packages/exclusions.txt
 echo -e "\n${CYAN}--- Read-Only Root + OverlayFS Architecture ---${NC}"

@@ -28,12 +28,12 @@ To maintain absolute academic defensibility during faculty evaluation, this docu
 - **Current State:**
   - Production ISO (`cuda-lite-linux.iso`): **2,879,352,832 bytes** (**28.37% reduction** vs. 4.02 GB stock Ubuntu Desktop).
   - Candidate Extended ISO (`cuda-lite-linux-candidate.iso`): **3,642,230,784 bytes** (**9.40% reduction** vs. stock baseline).
-- **Explanation:** The assignment guideline targets a $\ge 40\%$ reduction for a stripped operating system. CUDA-Lite Linux achieves an extraordinary **78.61% reduction on the core OS** (~860 MB uncompressed vs. ~4,020 MB stock desktop). However, the complete deliverable ISO must bundle the mandatory proprietary NVIDIA driver stack, GSP firmware, CUDA Toolkit 12.4, and (in the candidate) cuDNN 9 and Docker runtimes, which add over 3.8 GB of uncompressed binary libraries.
-- **Conclusion:** The core OS satisfies the optimization goal; the full ISO shortfall is strictly justified by the assignment's explicit GPU stack requirements.
+  - **Optimized Deliverable ISO (`cuda-lite-linux-optimized.iso`):** **2,234,140,672 bytes** (**44.42% reduction** vs. 4.02 GB stock baseline — **PASSED**, 169.62 MB below the 2.412 GB ceiling).
+- **Explanation:** The initial Production and Candidate ISOs bundled ~2.52 GB of redundant CUDA/cuDNN static archives (`.a`) alongside dynamic `.so` libraries. Subsequent safe pruning (`scripts/optimize_rootfs.py`) and high-density SquashFS compression (XZ, 1 MB blocks, 100% dictionary) reduced the final Optimized ISO to 2.234 GB while retaining 100% of CUDA 12.4, cuDNN 9, Docker, containerd, and NVIDIA Container Toolkit functionality.
 
 ---
 
 ## 4. Bare-Metal Video Recording
 
 - **Current State:** Live USB booting and smartphone camera video capture remain pending physical flashing of the ISO to a USB flash drive.
-- **Harness Ready:** All validation test scripts, automated demonstration runners (`run_all_demo.sh`), and step-by-step PDF guides (`CUDA_Lite_Linux_Professor_Demo_Guide.pdf`) are authored and verified.
+- **Harness Ready:** All validation test scripts, automated demonstration runners (`run_all_demo.sh`), and step-by-step PDF guides (`CUDA_Lite_Linux_Project_Guide.pdf`) are authored and verified.

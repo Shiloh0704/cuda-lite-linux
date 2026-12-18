@@ -6,14 +6,41 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
-ISO_PATH="$PROJECT_ROOT/build/cuda-lite-linux.iso"
+ISO_PATH="/mnt/d/cuda-lite-linux-optimized.iso"
+UEFI_MODE=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --uefi) UEFI_MODE=1 ;;
+        --production) ISO_PATH="/mnt/d/cuda-lite-linux.iso" ;;
+        --candidate) ISO_PATH="/mnt/d/cuda-lite-linux-candidate.iso" ;;
+        --optimized) ISO_PATH="/mnt/d/cuda-lite-linux-optimized.iso" ;;
+        *.iso) ISO_PATH="$arg" ;;
+    esac
+done
 
 if [ ! -f "$ISO_PATH" ]; then
     if [ -f "/mnt/d/cuda-lite-linux.iso" ]; then
         ISO_PATH="/mnt/d/cuda-lite-linux.iso"
+    elif [ -f "$PROJECT_ROOT/build/cuda-lite-linux.iso" ]; then
+        ISO_PATH="$PROJECT_ROOT/build/cuda-lite-linux.iso"
     else
-        echo "ERROR: ISO image not found at $ISO_PATH. Run build/build_iso.sh first." >&2
+        echo "ERROR: ISO image not found. Run build/build_iso.sh or build/build_optimized_iso.sh first." >&2
         exit 1
+    fi
+fi
+
+BIOS_OPTS=""
+BOOT_MODE="Legacy BIOS (SeaBIOS)"
+if [ "$UEFI_MODE" -eq 1 ]; then
+    if [ -f "/usr/share/qemu/OVMF.fd" ]; then
+        BIOS_OPTS="-bios /usr/share/qemu/OVMF.fd"
+        BOOT_MODE="UEFI (OVMF)"
+    elif [ -f "/usr/share/OVMF/OVMF_CODE_4M.fd" ]; then
+        BIOS_OPTS="-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd"
+        BOOT_MODE="UEFI (OVMF_CODE_4M)"
+    else
+        echo "WARNING: OVMF firmware not found; falling back to SeaBIOS." >&2
     fi
 fi
 
@@ -21,6 +48,7 @@ echo "====================================================================="
 echo "       CUDA-Lite Linux: QEMU Virtual Machine Boot Test               "
 echo "====================================================================="
 echo "Target ISO: $ISO_PATH"
+echo "Boot Mode:  $BOOT_MODE"
 echo "RAM Allocated: 2048 MB, Cores: 2"
 echo "Press Ctrl+A then X to exit QEMU if running in nographic mode."
 echo "====================================================================="
@@ -54,6 +82,7 @@ fi
 # - PC speaker / audio disabled via -audiodev none
 exec qemu-system-x86_64 \
     $ACCEL_OPTS \
+    $BIOS_OPTS \
     -m 2048 \
     -smp 2 \
     -machine pc \

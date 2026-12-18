@@ -5,11 +5,10 @@
 #
 # The SquashFS live root filesystem is mounted by live-boot.
 # live-boot manages the writable overlay for the live session.
-# Do not add a second OverlayFS mount for / here.
+# /tmp is already mounted as tmpfs by Debian's built-in systemd tmp.mount unit
+# (customized via /etc/systemd/system/tmp.mount.d/size.conf); defining /tmp
+# here causes systemd-fstab-generator to fail with a duplicate unit error.
 # =============================================================================
-
-# Temporary storage
-tmpfs   /tmp       tmpfs   nosuid,nodev,noatime,mode=1777,size=2G   0  0
 
 # Temporary system logs
 tmpfs   /var/log   tmpfs   nosuid,nodev,noatime,mode=0755,size=256M 0  0
